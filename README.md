@@ -1,13 +1,13 @@
-# 🎸 Gitarre stimmen
+# Gitarre stimmen
 
 Ein Stimmgerät für die Gitarre, das direkt im Browser läuft. Kein App-Store, kein Konto, keine Werbung. Nach dem ersten Öffnen funktioniert es auch ohne Internet.
 
-### 👉 [Stimmgerät öffnen](https://doegstra.github.io/gitarren-tuner/)
+### [Stimmgerät öffnen](https://doegstra.github.io/gitarren-tuner/)
 
 <p align="center">
-  <img src="docs/screenshots/anderer-ton.png" width="30%" alt="Violette Sonne: Gespielt wird Cis3, gesucht ist D3">
-  <img src="docs/screenshots/verstimmt.png" width="30%" alt="Orange Sonne: D3 ist 17 Cent zu tief">
-  <img src="docs/screenshots/stimmt.png" width="30%" alt="Cyanfarbene Sonne mit Ring: D3 stimmt">
+  <img src="docs/screenshots/anderer-ton.png" width="250" alt="Violette Sonne: Gespielt wird Cis3, gesucht ist D3">
+  <img src="docs/screenshots/verstimmt.png" width="250" alt="Orange Sonne: D3 ist 17 Cent zu tief">
+  <img src="docs/screenshots/stimmt.png" width="250" alt="Cyanfarbene Sonne mit Ring: D3 stimmt">
 </p>
 
 ## So funktioniert's
@@ -20,9 +20,9 @@ Welche Saite du spielst, erkennt das Stimmgerät selbst. In der Mitte steht der 
 
 | Sonne | Bedeutung |
 | --- | --- |
-| 🟣 Violett, tief am Horizont | Ein anderer Ton, zum Beispiel Cis3 statt D3 |
-| 🟠 Orange, steigt höher | Richtiger Ton, aber noch verstimmt |
-| 🔵 Cyan, mit leuchtenden Ringen | Getroffen |
+| Violett, tief am Horizont | Ein anderer Ton, zum Beispiel Cis3 statt D3 |
+| Orange, steigt höher | Richtiger Ton, aber noch verstimmt |
+| Cyan, mit leuchtenden Ringen | Getroffen |
 
 Die Skala zeigt die Abweichung in Cent. 100 Cent sind ein Halbton, bis etwa ±3 Cent gilt die Saite als gestimmt.
 
@@ -31,7 +31,7 @@ Die Skala zeigt die Abweichung in Cent. 100 Cent sind ein Halbton, bis etwa ±3 
 
 ### Was sich einstellen lässt
 
-<img src="docs/screenshots/auswahl.png" width="30%" align="right" alt="Auswahl von Stimmung, Kammerton und Design">
+<img src="docs/screenshots/auswahl.png" width="250" align="right" alt="Auswahl von Stimmung, Kammerton und Design">
 
 Ein Tipp auf den Namen der Stimmung oben links öffnet die Auswahl:
 
@@ -50,8 +50,8 @@ In der Anzeige oben kannst du zwischen **Welle** und **Spektrum** wechseln. Alle
 Wer es ruhiger mag, nimmt das grüne Design. Sitzt der Ton, wird der ganze Bildschirm dunkelgrün. Ein falscher Ton erscheint nur als Umriss.
 
 <p align="center">
-  <img src="docs/screenshots/klassisch-verstimmt.png" width="30%" alt="Klassisches Design: D3 ist zu tief">
-  <img src="docs/screenshots/klassisch-stimmt.png" width="30%" alt="Klassisches Design: D3 stimmt">
+  <img src="docs/screenshots/klassisch-verstimmt.png" width="250" alt="Klassisches Design: D3 ist zu tief">
+  <img src="docs/screenshots/klassisch-stimmt.png" width="250" alt="Klassisches Design: D3 stimmt">
 </p>
 
 ## Als App auf dem Handy speichern
@@ -88,7 +88,7 @@ Die App fragt beim ersten Start eventuell noch einmal nach dem Mikrofon.
 
 Der Ton wird nur auf deinem Handy ausgewertet. Er wird weder aufgezeichnet noch verschickt.
 
-<img src="docs/screenshots/start.png" width="30%" alt="Startbildschirm mit Erklärung zum Mikrofon">
+<img src="docs/screenshots/start.png" width="250" alt="Startbildschirm mit Erklärung zum Mikrofon">
 
 ## Für Neugierige
 
