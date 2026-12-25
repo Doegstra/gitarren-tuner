@@ -7,6 +7,8 @@ Web-App zum Gitarrestimmen, gedacht fürs Android-Handy (Chrome). Läuft komplet
 - Zwei umschaltbare Designs: **Synthwave ist der Standard**, das grüne Design („Klassisch“) ist die Alternative.
 - Beide Designs teilen sich Logik und Bedienung. Nur das Aussehen unterscheidet sich.
 - Die Live-Anzeige (Welle / Spektrum) gibt es in beiden Designs.
+- Klassisch zeigt die Live-Anzeige oben unter der Kopfzeile, wie Synthwave.
+- Nach dem Ausklingen bleibt der letzte Wert 3 s abgedunkelt stehen, danach „Spiel eine Saite an“.
 - Oberfläche auf Deutsch, Notennamen deutsch (H statt B, B statt Bb).
 
 ## Mocks
@@ -36,7 +38,7 @@ Hinweise zum Lesen:
 - Stimmungen: Standard, Drop D, Halbton tiefer, DADGAD, Open G.
 - Kammerton 430 bis 450 Hz in 1-Hz-Schritten, Standard 440 Hz.
 - Live-Anzeige, umschaltbar zwischen Welle und Spektrum.
-- Design-Umschalter. In den Mocks noch nicht gezeichnet. Vorschlag: im Auswahl-Panel unter dem Kammerton.
+- Design-Umschalter. Im Auswahl-Panel unter dem Kammerton, in den Mocks nicht gezeichnet.
 - Design, Stimmung, Kammerton und Anzeigemodus in `localStorage` merken.
 
 ## Technik
@@ -55,5 +57,7 @@ Hinweise zum Lesen:
 
 ## Prüfen
 
+- `node --test` prüft Tonerkennung, Stimmungen, Beruhigung der Anzeige und Einstellungen.
+- Neue Dateien der App auch in `FILES` in `sw.js` eintragen, sonst fehlen sie offline.
 - Tonerkennung mit künstlich erzeugten Tönen testen: alle Saiten aller Stimmungen, auch mit Obertönen und leichtem Rauschen. Ziel: höchstens ±1 Cent Abweichung.
 - Das Mikrofon geht nur über HTTPS oder `localhost`. Am PC lokal testen, auf dem Handy über die GitHub-Pages-Adresse.
