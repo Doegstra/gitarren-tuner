@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stimmgerät Synthwave</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Orbitron:wght@700;900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: 'Chakra Petch', system-ui, sans-serif; background: #1A0B33; color: #F3ECFF">
+
+<div style="position: absolute; left: 0; top: 352px; width: 390px; height: 252px; overflow: hidden">
+<div style="position: absolute; left: 80px; top: {{sunTop}}; width: 230px; height: 230px; border-radius: 115px; overflow: hidden; background: {{sun}}; transition: {{rise}}">
+<div aria-hidden="true" style="position: absolute; left: 0; top: 162px; width: 230px; height: 4px; background: #1A0B33"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 177px; width: 230px; height: 6px; background: #1A0B33"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 193px; width: 230px; height: 9px; background: #1A0B33"></div>
+<div aria-hidden="true" style="position: absolute; left: 0; top: 211px; width: 230px; height: 12px; background: #1A0B33"></div>
+<sc-if value="{{isTuner}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 0; top: 24px; width: 230px; height: 136px; display: flex; align-items: center; justify-content: center; font-family: Orbitron, 'Chakra Petch', sans-serif; font-weight: 900; font-size: {{noteSize}}; line-height: 1; color: #1A0B33">{{note}}</div>
+</sc-if>
+</div>
+</div>
+
+<svg aria-hidden="true" width="390" height="240" viewBox="0 0 390 240" style="position: absolute; left: 0; top: 604px; background: #110524">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+<line x1="0" x2="390" y1="{{r.y}}" y2="{{r.y}}" stroke="#7B3FD1" stroke-width="1" opacity="0.6"></line>
+</sc-for>
+<sc-for list="{{sides}}" as="l" hint-placeholder-count="8">
+<line x1="{{l.x1}}" y1="0" x2="{{l.x2}}" y2="240" stroke="#7B3FD1" stroke-width="1" opacity="0.6"></line>
+</sc-for>
+<sc-if value="{{isTuner}}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{strings}}" as="s" hint-placeholder-count="6">
+<polygon points="{{s.shape}}" fill="{{s.line}}"></polygon>
+</sc-for>
+</sc-if>
+<rect x="0" y="0" width="390" height="2" fill="{{accent}}"></rect>
+</svg>
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 64px 24px 32px; display: flex; flex-direction: column">
+<h1 style="margin: 0; font-family: Orbitron, 'Chakra Petch', sans-serif; font-size: 42px; line-height: 1.12; font-weight: 900">Gitarre<br>stimmen</h1>
+<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.45; max-width: 310px">Leg das Handy in die Nähe der Gitarre und spiel eine Saite einzeln an.</p>
+<div style="flex: 1"></div>
+<p style="margin: 0 -24px; padding: 16px 24px 20px; background: #110524; font-size: 16px; line-height: 1.45">Dafür braucht die Seite dein Mikrofon. Der Ton wird nur auf diesem Handy ausgewertet und nicht gespeichert.</p>
+<button onClick="{{begin}}" style="height: 60px; flex: none; border: 0; border-radius: 6px; background: #FF5FA8; color: #1A0B33; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Mikrofon freigeben</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isTuner}}" hint-placeholder-val="{{ true }}">
+<div style="position: absolute; left: 20px; right: 20px; top: 20px">
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{openSheet}}" style="height: 44px; padding: 0 12px; border: 2px solid #8F6BE0; border-radius: 6px; background: transparent; color: #F3ECFF; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span>{{tuningName}}</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 5l5 5 5-5"></path></svg>
+</button>
+<button onClick="{{openSheet}}" aria-label="Kammerton ändern" style="height: 44px; padding: 0 6px; border: 0; background: transparent; color: #D5C6FA; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{a4}} Hz</button>
+<button onClick="{{toggleAuto}}" aria-pressed="{{auto}}" aria-label="Saite automatisch erkennen" style="height: 44px; padding: 0; border: 0; background: transparent; color: #F3ECFF; font: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span>Auto</span>
+<span style="width: 46px; height: 26px; box-sizing: border-box; border: 2px solid #8F6BE0; border-radius: 13px; padding: 3px; display: flex; justify-content: {{knobSide}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: {{knob}}"></span></span>
+</button>
+</div>
+
+<div style="margin-top: 14px; height: 146px; box-sizing: border-box; border: 2px solid #8F6BE0; border-radius: 6px; background: #0B0318; overflow: hidden">
+<div style="height: 44px; padding: 0 4px 0 12px; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600">
+<span style="font-variant-numeric: tabular-nums; color: {{accent}}">{{hz}} Hz</span>
+<span style="display: flex">
+<button onClick="{{showWave}}" aria-pressed="{{isWave}}" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{waveInk}}; font: inherit; cursor: pointer; text-decoration: {{waveLine}}; text-underline-offset: 5px">Welle</button>
+<button onClick="{{showBars}}" aria-pressed="{{isBars}}" style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{barsInk}}; font: inherit; cursor: pointer; text-decoration: {{barsLine}}; text-underline-offset: 5px">Spektrum</button>
+</span>
+</div>
+<svg role="img" aria-label="Live-Anzeige des Mikrofonsignals" width="346" height="98" viewBox="0 0 346 98" style="display: block">
+<defs><linearGradient id="levels" gradientUnits="userSpaceOnUse" x1="0" y1="92" x2="0" y2="4"><stop offset="0" stop-color="#4DF3FF"></stop><stop offset="0.5" stop-color="#FF5FA8"></stop><stop offset="1" stop-color="#FFD84A"></stop></linearGradient></defs>
+<path d="M0 24.5H346M0 49H346M0 73.5H346M57.5 0V98M115 0V98M173 0V98M230.5 0V98M288 0V98" stroke="#33205C" stroke-width="1" fill="none"></path>
+<path ref="{{glowRef}}" d="{{still}}" fill="none" stroke="{{glowStroke}}" stroke-width="9" stroke-linejoin="round" opacity="0.25"></path>
+<path ref="{{scopeRef}}" d="{{still}}" fill="{{scopeFill}}" stroke="{{scopeStroke}}" stroke-width="2.5" stroke-linejoin="round"></path>
+</svg>
+</div>
+
+<div style="position: relative; margin-top: 12px; height: 36px; display: flex; justify-content: space-between; align-items: center" role="img" aria-label="{{gaugeLabel}}">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="21">
+<div style="width: 2px; height: {{t.h}}; background: {{t.c}}"></div>
+</sc-for>
+<div style="position: absolute; top: 0; left: {{markerLeft}}; width: 10px; height: 36px; margin-left: -5px; border-radius: 2px; background: {{accent}}; box-shadow: 0 0 14px {{accent}}; transition: {{slide}}"></div>
+</div>
+<div style="margin-top: 4px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; font-size: 14px; font-weight: 600; color: #D5C6FA">
+<span>zu tief</span>
+<span style="text-align: center; font-size: 16px; font-weight: 700; color: #F3ECFF; font-variant-numeric: tabular-nums">{{centsText}}</span>
+<span style="text-align: right">zu hoch</span>
+</div>
+
+<div style="margin-top: 8px; height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 28px; font-weight: 700; color: {{accent}}">
+<svg aria-hidden="true" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4"><path d="{{iconPath}}"></path></svg>
+<span>{{instruction}}</span>
+</div>
+</div>
+
+<div style="position: absolute; left: 20px; right: 20px; top: 764px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{strings}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.on}}" style="height: 54px; padding: 0; border: 2px solid {{s.edge}}; border-radius: 6px; background: {{s.bg}}; color: {{s.fg}}; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer">{{s.note}}</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeSheet}}" aria-label="Auswahl schließen" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(8, 2, 20, 0.7); cursor: pointer"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 24px 20px 28px; border-top: 2px solid #FF5FA8; background: #24104A; color: #F3ECFF">
+<h2 style="margin: 0 0 12px; font-size: 24px; font-weight: 700">Stimmung</h2>
+<sc-for list="{{tunings}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="width: 100%; height: 56px; padding: 0 14px; border: 0; border-radius: 6px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer">
+<span>{{t.name}}</span><span style="font-size: 15px; font-weight: 600">{{t.notes}}</span>
+</button>
+</sc-for>
+<div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #4A2C85; display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Kammerton</h2>
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{a4down}}" aria-label="Kammerton tiefer" style="width: 48px; height: 48px; border: 2px solid #8F6BE0; border-radius: 6px; background: transparent; color: #F3ECFF; font: inherit; font-size: 24px; cursor: pointer">−</button>
+<span style="width: 78px; text-align: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{a4}} Hz</span>
+<button onClick="{{a4up}}" aria-label="Kammerton höher" style="width: 48px; height: 48px; border: 2px solid #8F6BE0; border-radius: 6px; background: transparent; color: #F3ECFF; font: inherit; font-size: 24px; cursor: pointer">+</button>
+</div>
+</div>
+<button onClick="{{closeSheet}}" style="margin-top: 24px; width: 100%; height: 56px; border: 0; border-radius: 6px; background: #FF5FA8; color: #1A0B33; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Fertig</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["tuner","sheet","start"],"default":"tuner"},"active":{"editor":"int","min":0,"max":5,"default":1},"scope":{"editor":"enum","options":["wave","bars"],"default":"wave"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {};
+  scopeRef = (el) => { this.scopeEl = el; };
+  glowRef = (el) => { this.glowEl = el; };
+  active() { return this.state.active ?? Number(this.props.active ?? 1); }
+  mode() { return this.state.scope ?? this.props.scope ?? 'wave'; }
+  componentDidMount() {
+    this.mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+    this.onMotion = () => {
+      cancelAnimationFrame(this.raf);
+      if (this.mq && this.mq.matches) this.draw(0.35); else this.loop();
+    };
+    if (this.mq) this.mq.addEventListener('change', this.onMotion);
+    this.onMotion();
+  }
+  componentDidUpdate() { if (this.mq && this.mq.matches) this.draw(0.35); }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf);
+    if (this.mq) this.mq.removeEventListener('change', this.onMotion);
+  }
+  loop = () => { this.draw(performance.now() / 1000); this.raf = requestAnimationFrame(this.loop); };
+  draw(t) {
+    if (!this.scopeEl) return;
+    const d = this.shape(t);
+    this.scopeEl.setAttribute('d', d);
+    if (this.glowEl) this.glowEl.setAttribute('d', d);
+  }
+  // Simuliertes Signal: alle 2,8 s ein Anschlag, der ausklingt.
+  shape(t) {
+    const i = this.active();
+    const amp = 0.55 + 0.45 * Math.exp(-(t % 2.8) * 1.1);
+    let d = '';
+    if (this.mode() === 'wave') {
+      const k = (2 + i * 0.9) * 2 * Math.PI / 346;
+      for (let x = 0; x <= 346; x += 2) {
+        const v = Math.sin(k * x - t * 7) + 0.5 * Math.sin(2 * k * x - t * 11 + 1) + 0.3 * Math.sin(3 * k * x + t * 9) + 0.14 * Math.sin(7 * k * x - t * 23);
+        d += (x ? 'L' : 'M') + x + ' ' + (49 - v * 23 * amp).toFixed(1);
+      }
+      return d;
+    }
+    const base = 2 + i * 0.8;
+    for (let b = 0; b < 28; b++) {
+      let v = 0.08;
+      for (let h = 1; h < 7; h++) v += Math.exp(-Math.pow((b - base * h) / 0.9, 2)) / Math.pow(h, 0.55);
+      v *= amp * (0.82 + 0.18 * Math.sin(t * 13 + b * 2.1));
+      const n = Math.max(1, Math.min(14, Math.round(v * 14)));
+      for (let s = 0; s < n; s++) d += 'M' + (6 + b * 12) + ' ' + (88 - s * 6) + 'h9v4h-9z';
+    }
+    return d;
+  }
+  renderVals() {
+    const s = this.state, p = this.props;
+    const set = (o) => () => this.setState(o);
+    const view = s.view ?? p.view ?? 'tuner';
+    const active = this.active(), wave = this.mode() === 'wave';
+    const auto = s.auto ?? true, a4 = s.a4 ?? 440;
+    const T = [
+      ['Standard', 'E A D G H E', [-29, -24, -19, -14, -10, -5]],
+      ['Drop D', 'D A D G H E', [-31, -24, -19, -14, -10, -5]],
+      ['Halbton tiefer', 'Es As Des Ges B Es', [-30, -25, -20, -15, -11, -6]],
+      ['DADGAD', 'D A D G A D', [-31, -24, -19, -14, -12, -7]],
+      ['Open G', 'D G D G H D', [-31, -26, -19, -14, -10, -7]]
+    ];
+    const ti = s.tuning ?? 0, notes = T[ti][1].split(' '), note = notes[active];
+    // Beispielwerte: In der echten App kommen sie vom Mikrofon.
+    const c = [8, -14, 0, -31, 0, 22][active];
+    const start = view === 'start', ok = !start && Math.abs(c) <= 3;
+    const accent = ok ? '#4DF3FF' : '#FF5FA8';
+    const hz = a4 * Math.pow(2, T[ti][2][active] / 12 + c / 1200);
+    const instruction = ok ? 'Stimmt' : c < 0 ? 'Höher drehen' : 'Tiefer drehen';
+    const centsText = (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c) + ' Cent';
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const far = (x) => 195 + (x - 195) * 0.35;
+    const gauge = [8, 6.5, 5, 4, 3, 2];
+    return {
+      a4, note, instruction, centsText, auto, accent,
+      isStart: start, isTuner: !start, isSheet: view === 'sheet',
+      begin: set({ view: 'tuner' }), openSheet: set({ view: 'sheet' }), closeSheet: set({ view: 'tuner' }),
+      a4down: set({ a4: Math.max(430, a4 - 1) }), a4up: set({ a4: Math.min(450, a4 + 1) }),
+      toggleAuto: set({ auto: !auto }), knobSide: auto ? 'flex-end' : 'flex-start', knob: auto ? '#4DF3FF' : '#8F6BE0',
+      tuningName: T[ti][0], noteSize: ['136px', '96px', '70px'][note.length - 1],
+      sunTop: (start ? 60 : ok ? 14 : 22 + Math.abs(c) * 0.8) + 'px',
+      sun: ok ? 'linear-gradient(#F2FFFF, #4DF3FF 60%, #3BA7FF)' : 'linear-gradient(#FFD84A, #FF8A5C 50%, #FF4F9A)',
+      rise: calm ? 'none' : 'top 0.5s ease-out', slide: calm ? 'none' : 'left 0.25s ease-out',
+      iconPath: ok ? 'M4 15l7 7L24 7' : c < 0 ? 'M14 25V5M5 14l9-9 9 9' : 'M14 3v20M5 14l9 9 9-9',
+      hz: hz.toFixed(1).replace('.', ','),
+      gaugeLabel: centsText + ', ' + instruction, markerLeft: (50 + c) + '%',
+      ticks: Array.from({ length: 21 }, (_, i) => ({ h: i === 10 ? '36px' : i % 5 === 0 ? '22px' : '12px', c: i % 5 === 0 ? '#F3ECFF' : '#8F6BE0' })),
+      scopeRef: this.scopeRef, glowRef: this.glowRef, still: this.still ?? (this.still = this.shape(0.35)),
+      isWave: wave, isBars: !wave, showWave: set({ scope: 'wave' }), showBars: set({ scope: 'bars' }),
+      waveInk: wave ? '#F3ECFF' : '#B7A2EE', barsInk: wave ? '#B7A2EE' : '#F3ECFF',
+      waveLine: wave ? 'underline' : 'none', barsLine: wave ? 'none' : 'underline',
+      scopeFill: wave ? 'none' : 'url(#levels)', scopeStroke: wave ? accent : 'none', glowStroke: wave ? accent : 'none',
+      rows: [9, 21, 38, 62, 96, 142, 204].map((y) => ({ y })),
+      sides: [-250, -160, -80, -12, 402, 470, 550, 640].map((x) => ({ x1: far(x), x2: far(x) + (x - far(x)) * 1.5 })),
+      strings: notes.map((n, i) => {
+        const x = 46.7 + i * 59.33, f = far(x), g = gauge[i] / 2, on = i === active;
+        return {
+          note: n, on, label: (6 - i) + '. Saite, ' + n,
+          shape: `${f - g * 0.35},0 ${f + g * 0.35},0 ${x + g},162 ${x - g},162`,
+          line: on ? accent : '#D5C6FA', edge: on ? accent : '#8F6BE0',
+          bg: on ? accent : '#1A0B33', fg: on ? '#1A0B33' : '#F3ECFF',
+          pick: set({ active: i, auto: false })
+        };
+      }),
+      tunings: T.map((t, i) => ({
+        name: t[0], notes: t[1], on: i === ti,
+        bg: i === ti ? '#4DF3FF' : 'transparent', fg: i === ti ? '#1A0B33' : '#F3ECFF', pick: set({ tuning: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

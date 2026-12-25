@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Stimmgerät</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; font-family: Archivo, system-ui, sans-serif; background: {{bg}}; color: {{ink}}; display: flex; flex-direction: column">
+
+<sc-if value="{{isStart}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 72px 24px 32px; box-sizing: border-box">
+<h1 style="margin: 0; font-size: 52px; line-height: 1; font-weight: 800; font-stretch: 115%; letter-spacing: -0.02em">Gitarre<br>stimmen</h1>
+<p style="margin: 24px 0 0; font-size: 18px; line-height: 1.45; max-width: 310px">Leg das Handy in die Nähe der Gitarre und spiel eine Saite einzeln an.</p>
+<div style="flex: 1"></div>
+<p style="margin: 0 0 20px; font-size: 16px; line-height: 1.45; max-width: 320px">Dafür braucht die Seite dein Mikrofon. Der Ton wird nur auf diesem Handy ausgewertet und nicht gespeichert.</p>
+<button onClick="{{begin}}" style="height: 60px; border: 0; border-radius: 12px; background: #10302A; color: #E4F2EB; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">Mikrofon freigeben</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isTuner}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; display: flex; flex-direction: column; padding: 20px 20px 0; box-sizing: border-box">
+
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button onClick="{{openSheet}}" style="height: 48px; padding: 0 14px; border: 2px solid currentColor; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; cursor: pointer">
+<span>{{tuningName}}</span>
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M2 5l5 5 5-5"></path></svg>
+</button>
+<button onClick="{{openSheet}}" aria-label="Kammerton ändern" style="height: 48px; padding: 0 4px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{a4}} Hz</button>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center">
+<div style="height: 212px; display: flex; align-items: center; font-size: {{noteSize}}; line-height: 1; font-weight: 800; font-stretch: 125%; letter-spacing: -0.04em">{{note}}</div>
+<div style="margin-top: 12px; height: 44px; display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 800; color: {{accent}}">
+<svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4"><path d="{{iconPath}}"></path></svg>
+<span>{{instruction}}</span>
+</div>
+<div style="margin-top: 6px; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums">{{hz}} Hz, Ziel {{targetHz}} Hz</div>
+</div>
+
+<div style="position: relative; height: 64px; display: flex; justify-content: space-between; align-items: center" role="img" aria-label="{{gaugeLabel}}">
+<sc-for list="{{ticks}}" as="t" hint-placeholder-count="21">
+<div style="width: 2px; height: {{t.h}}; background: currentColor; opacity: {{t.o}}"></div>
+</sc-for>
+<div style="position: absolute; top: 0; left: {{markerLeft}}; width: 10px; height: 64px; margin-left: -5px; border-radius: 5px; background: {{accent}}; transition: {{slide}}"></div>
+</div>
+<div style="margin-top: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 14px; font-weight: 600">
+<span>zu tief</span>
+<span style="text-align: center; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums">{{centsText}}</span>
+<span style="text-align: right">zu hoch</span>
+</div>
+
+<button onClick="{{toggleAuto}}" aria-pressed="{{auto}}" style="margin-top: 24px; height: 48px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; cursor: pointer">
+<span>Saite automatisch erkennen</span>
+<span style="width: 48px; height: 28px; box-sizing: border-box; border: 2px solid currentColor; border-radius: 14px; padding: 4px; display: flex; justify-content: {{knobSide}}; background: {{switchBg}}"><span style="width: 16px; height: 16px; border-radius: 8px; background: {{knob}}"></span></span>
+</button>
+
+<div style="margin-top: 12px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{strings}}" as="s" hint-placeholder-count="6">
+<button onClick="{{s.pick}}" aria-label="{{s.label}}" aria-pressed="{{s.on}}" style="height: 132px; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; display: flex; flex-direction: column; align-items: center; cursor: pointer">
+<span style="width: 100%; height: 54px; flex: none; box-sizing: border-box; border: 2px solid {{ink}}; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; background: {{s.bg}}; color: {{s.fg}}">{{s.note}}</span>
+<span style="flex: 1; width: {{s.gauge}}; background: {{s.line}}"></span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isSheet}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{closeSheet}}" aria-label="Auswahl schließen" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(8, 26, 22, 0.6); cursor: pointer"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 24px 20px 28px; border-radius: 20px 20px 0 0; background: #F1F8F4; color: #10302A">
+<h2 style="margin: 0 0 12px; font-size: 24px; font-weight: 800">Stimmung</h2>
+<sc-for list="{{tunings}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="width: 100%; height: 56px; padding: 0 14px; border: 0; border-radius: 12px; background: {{t.bg}}; color: {{t.fg}}; font: inherit; font-size: 17px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; cursor: pointer">
+<span>{{t.name}}</span><span style="font-size: 15px; font-weight: 500">{{t.notes}}</span>
+</button>
+</sc-for>
+<div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid #C3D9CE; display: flex; justify-content: space-between; align-items: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 800">Kammerton</h2>
+<div style="display: flex; align-items: center; gap: 8px">
+<button onClick="{{a4down}}" aria-label="Kammerton tiefer" style="width: 48px; height: 48px; border: 2px solid #10302A; border-radius: 12px; background: transparent; color: #10302A; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer">−</button>
+<span style="width: 78px; text-align: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums">{{a4}} Hz</span>
+<button onClick="{{a4up}}" aria-label="Kammerton höher" style="width: 48px; height: 48px; border: 2px solid #10302A; border-radius: 12px; background: transparent; color: #10302A; font: inherit; font-size: 24px; font-weight: 600; cursor: pointer">+</button>
+</div>
+</div>
+<button onClick="{{closeSheet}}" style="margin-top: 24px; width: 100%; height: 56px; border: 0; border-radius: 12px; background: #10302A; color: #E4F2EB; font: inherit; font-size: 17px; font-weight: 700; cursor: pointer">Fertig</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"view":{"editor":"enum","options":["tuner","sheet","start"],"default":"tuner"},"active":{"editor":"int","min":0,"max":5,"default":1},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = {};
+  renderVals() {
+    const s = this.state, p = this.props;
+    const set = (o) => () => this.setState(o);
+    const view = s.view ?? p.view ?? 'tuner';
+    const active = s.active ?? Number(p.active ?? 1);
+    const auto = s.auto ?? true;
+    const a4 = s.a4 ?? 440;
+    const T = [
+      ['Standard', 'E A D G H E', [-29, -24, -19, -14, -10, -5]],
+      ['Drop D', 'D A D G H E', [-31, -24, -19, -14, -10, -5]],
+      ['Halbton tiefer', 'Es As Des Ges B Es', [-30, -25, -20, -15, -11, -6]],
+      ['DADGAD', 'D A D G A D', [-31, -24, -19, -14, -12, -7]],
+      ['Open G', 'D G D G H D', [-31, -26, -19, -14, -10, -7]]
+    ];
+    const ti = s.tuning ?? 0;
+    const notes = T[ti][1].split(' ');
+    // Beispielwerte: In der echten App kommen sie vom Mikrofon.
+    const c = [8, -14, 0, -31, 0, 22][active];
+    const ok = Math.abs(c) <= 3;
+    const bg = ok && view !== 'start' ? '#10302A' : '#CFE3DA';
+    const ink = ok && view !== 'start' ? '#E4F2EB' : '#10302A';
+    const de = (n) => n.toFixed(1).replace('.', ',');
+    const target = a4 * Math.pow(2, T[ti][2][active] / 12);
+    const note = notes[active];
+    const instruction = ok ? 'Stimmt' : c < 0 ? 'Höher drehen' : 'Tiefer drehen';
+    const centsText = (c > 0 ? '+' : c < 0 ? '−' : '') + Math.abs(c) + ' Cent';
+    const still = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const gauges = ['8px', '6.5px', '5px', '4px', '3px', '2px'];
+    return {
+      bg, ink, a4, note, instruction, centsText, auto,
+      isStart: view === 'start', isTuner: view !== 'start', isSheet: view === 'sheet',
+      begin: set({ view: 'tuner' }), openSheet: set({ view: 'sheet' }), closeSheet: set({ view: 'tuner' }),
+      a4down: set({ a4: Math.max(430, a4 - 1) }), a4up: set({ a4: Math.min(450, a4 + 1) }),
+      toggleAuto: set({ auto: !auto }),
+      tuningName: T[ti][0],
+      noteSize: ['250px', '170px', '130px'][note.length - 1],
+      accent: ok ? '#8FE0B8' : '#A92E18',
+      iconPath: ok ? 'M4 15l7 7L24 7' : c < 0 ? 'M14 25V5M5 14l9-9 9 9' : 'M14 3v20M5 14l9 9 9-9',
+      hz: de(target * Math.pow(2, c / 1200)), targetHz: de(target),
+      gaugeLabel: centsText + ', ' + instruction,
+      markerLeft: (50 + c) + '%',
+      slide: still ? 'none' : 'left 0.25s ease-out',
+      ticks: Array.from({ length: 21 }, (_, i) => ({ h: i === 10 ? '64px' : i % 5 === 0 ? '32px' : '16px', o: i % 5 === 0 ? 1 : 0.55 })),
+      knobSide: auto ? 'flex-end' : 'flex-start',
+      switchBg: auto ? ink : 'transparent', knob: auto ? bg : ink,
+      strings: notes.map((n, i) => ({
+        note: n, on: i === active, label: (6 - i) + '. Saite, ' + n, gauge: gauges[i],
+        bg: i === active ? ink : 'transparent', fg: i === active ? bg : ink,
+        line: i === active ? (ok ? '#8FE0B8' : '#A92E18') : ink,
+        pick: set({ active: i, auto: false })
+      })),
+      tunings: T.map((t, i) => ({
+        name: t[0], notes: t[1], on: i === ti,
+        bg: i === ti ? '#CFE3DA' : 'transparent', fg: '#10302A', pick: set({ tuning: i })
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
