@@ -2,6 +2,8 @@
 
 /** Bis zu dieser Abweichung in Cent gilt eine Saite als gestimmt. */
 export const IN_TUNE_CENTS = 3;
+/** Erst über dieser Abweichung ist eine gestimmte Saite wieder verstimmt, sonst flackert die Anzeige an der Grenze. */
+export const KEEP_TUNED_CENTS = 4;
 
 export const A4_MIN = 430;
 export const A4_MAX = 450;
@@ -35,6 +37,11 @@ export function targetFrequency(tuning, string, a4 = A4_DEFAULT) {
 /** Abweichung in Cent, negativ = zu tief. */
 export function centsBetween(frequency, target) {
   return 1200 * Math.log2(frequency / target);
+}
+
+/** `before`: War die Saite bei der letzten Messung gestimmt? */
+export function isTuned(cents, before = false) {
+  return Math.abs(cents) <= (before ? KEEP_TUNED_CENTS : IN_TUNE_CENTS);
 }
 
 /** Nächster Halbton als Abstand zum Kammerton. `current` wird bevorzugt, damit die Anzeige nicht flackert. */

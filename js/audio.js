@@ -1,6 +1,9 @@
 // Mikrofonzugriff über die Web Audio API.
 import { windowSize } from './pitch.js';
 
+/** So lange darf der Browser zum Starten oder Fortsetzen der Audioverarbeitung brauchen. */
+const RESUME_MS = 3000;
+
 /** Fehlercodes: 'insecure', 'denied', 'missing', 'busy', 'unknown'. */
 export class MicrophoneError extends Error {
   constructor(code, cause) {
@@ -16,6 +19,19 @@ const CODES = {
   NotReadableError: 'busy',
   AbortError: 'busy',
 };
+
+/** Wie context.resume(), aber mit Zeitlimit: Ohne Antippen bleibt es sonst in manchen Browsern hängen. */
+async function resume(context) {
+  let timer;
+  const limit = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Audio startet nicht')), RESUME_MS);
+  });
+  try {
+    await Promise.race([context.resume(), limit]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export class Microphone {
   #stream = null;
@@ -36,6 +52,11 @@ export class Microphone {
     return this.#analyser !== null;
   }
 
+  /** Kommen gerade neue Daten an? Bei einer Unterbrechung liefert der Analyser nur alte. */
+  get live() {
+    return this.#context?.state === 'running';
+  }
+
   get sampleRate() {
     return this.#context.sampleRate;
   }
@@ -50,13 +71,17 @@ export class Microphone {
       stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
-      await context.resume();
+      await resume(context);
+      this.#connect(context, stream);
     } catch (error) {
       stream?.getTracks().forEach((track) => track.stop());
       context.close();
+      this.#stream = this.#context = this.#analyser = this.#capture = null;
       throw new MicrophoneError(CODES[error.name] ?? 'unknown', error);
     }
+  }
 
+  #connect(context, stream) {
     const analyser = context.createAnalyser();
     analyser.fftSize = windowSize(context.sampleRate);
     analyser.minDecibels = -90;
@@ -71,10 +96,25 @@ export class Microphone {
     this.#spectrum = new Uint8Array(analyser.frequencyBinCount);
     this.#startCapture(context, source);
     stream.getAudioTracks()[0].addEventListener('ended', () => {
-      if (this.#stream !== stream) return;
-      this.stop();
-      this.onLost();
+      if (this.#stream === stream) this.#lose();
     });
+    context.addEventListener('statechange', () => this.#recover(context));
+  }
+
+  /** Das System hat die Audioverarbeitung angehalten, zum Beispiel für einen Anruf. */
+  async #recover(context) {
+    if (this.#context !== context || context.state === 'running') return;
+    try {
+      await resume(context);
+    } catch {
+      // Inzwischen kann die App im Hintergrund sein, dann ist das Mikrofon schon gestoppt.
+      if (this.#context === context && !this.live) this.#lose();
+    }
+  }
+
+  #lose() {
+    this.stop();
+    this.onLost();
   }
 
   /** Nur der Strobe-Modus braucht das. Klappt es nicht, läuft der Rest trotzdem. */

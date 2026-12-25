@@ -1,11 +1,15 @@
-// Zuerst Netz, damit Updates sofort ankommen. Offline oder bei lahmem Netz aus dem Cache.
-const CACHE = 'gitarren-tuner-v2';
-const TIMEOUT_MS = 3000;
+// Liefert die App immer als ganze Version aus dem Cache. Eine neue Version wird erst
+// vollständig geladen und dann auf einmal übernommen, damit sich nie Dateien mischen.
+
+/** Prüfsumme über alle Dateien. Stimmt sie nicht, nennt `node --test` den neuen Wert. */
+const VERSION = '9be6a013ec77';
+const CACHE = `gitarren-tuner-${VERSION}`;
 const FILES = [
   './',
   'css/app.css',
   'js/app.js',
   'js/audio.js',
+  'js/awake.js',
   'js/capture-worklet.js',
   'js/pitch.js',
   'js/scope.js',
@@ -26,9 +30,14 @@ const FILES = [
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })));
-    await self.skipWaiting();
+    // Mit der Version in der Adresse kann kein Zwischenspeicher eine alte Datei liefern.
+    await cache.addAll(FILES.map((file) => new Request(`${file}?v=${VERSION}`, { cache: 'reload' })));
   })());
+});
+
+// Die App schickt das, sobald sie gefahrlos neu laden kann.
+self.addEventListener('message', (event) => {
+  if (event.data === 'übernehmen') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
@@ -43,20 +52,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
-
-  const network = fetch(request, { cache: 'no-cache' }).then(async (response) => {
-    if (response.ok) {
-      const copy = response.clone();
-      const cache = await caches.open(CACHE);
-      await cache.put(request, copy);
-    }
-    return response;
-  });
-  event.waitUntil(network.catch(() => {}));
-
   event.respondWith((async () => {
-    const timeout = new Promise((resolve) => setTimeout(resolve, TIMEOUT_MS));
-    const response = await Promise.race([network.catch(() => null), timeout]);
-    return response ?? (await caches.match(request, { ignoreSearch: true })) ?? network;
+    const cache = await caches.open(CACHE);
+    return (await cache.match(request, { ignoreSearch: true })) ?? fetch(request);
   })());
 });

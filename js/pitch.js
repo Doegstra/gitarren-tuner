@@ -15,6 +15,14 @@ const PEAK_RATIO = 0.93;
 /** Zacken bis zu diesem Vielfachen der ersten Verschiebung gehören zum selben Gipfel. */
 const SAME_PEAK = 1.1;
 
+/** Für das Nachmessen zählen vor allem Teiltöne bis zu diesem Vielfachen des Grundtons. */
+const SOFTEN_ABOVE = 3.5;
+/** So lange braucht der Filter zum Einschwingen, dieser Teil wird verworfen. */
+const SETTLE_SECONDS = 0.0053;
+/** Suchweite in Samples und Mindestwert der Korrelation beim Nachmessen. */
+const REFINE_STEPS = 8;
+const REFINE_CLARITY = 0.76;
+
 /** Fenstergröße: mindestens 4096 Samples, bei hohen Abtastraten entsprechend mehr. */
 export function windowSize(sampleRate) {
   return sampleRate > 48000 ? 8192 : 4096;
@@ -60,18 +68,40 @@ function vertex(left, mid, right) {
 }
 
 /**
- * Misst die Periode an Vielfachen nach. Der Interpolationsfehler verteilt sich
- * dabei auf mehrere Perioden, was vor allem bei hohen Saiten zählt.
+ * Dämpft hohe Obertöne (Butterworth, 2. Ordnung). Bei echten Saiten liegen sie etwas
+ * zu hoch und würden den Messwert tiefer Saiten um mehrere Cent nach oben ziehen.
  */
-function refine(x, period, clarity) {
+function soften(x, cutoff, sampleRate) {
+  const w = 1 / Math.tan((Math.PI * Math.min(cutoff, sampleRate / 6)) / sampleRate);
+  const gain = 1 / (1 + Math.SQRT2 * w + w * w);
+  const a1 = 2 * (1 - w * w) * gain;
+  const a2 = (1 - Math.SQRT2 * w + w * w) * gain;
+  const out = new Float32Array(x.length);
+  let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const y = gain * (x[i] + 2 * x1 + x2) - a1 * y1 - a2 * y2;
+    x2 = x1;
+    x1 = x[i];
+    y2 = y1;
+    y1 = y;
+    out[i] = y;
+  }
+  return out.subarray(Math.round(sampleRate * SETTLE_SECONDS));
+}
+
+/**
+ * Misst die Periode nach, zuerst einfach, dann an Vielfachen. So verteilt sich der
+ * Fehler auf mehrere Perioden. Bei Rauschen wird der Wert dadurch deutlich genauer.
+ */
+function refine(x, period) {
   const maxLag = x.length / 2;
   let best = period;
-  for (let k = 2; k * best + 2 < maxLag; k *= 2) {
+  for (let k = 1; k * best + 2 < maxLag; k *= 2) {
     let lag = Math.round(k * best);
     let left = nsdf(x, lag - 1);
     let mid = nsdf(x, lag);
     let right = nsdf(x, lag + 1);
-    for (let step = 0; step < 3 && (left > mid || right > mid); step++) {
+    for (let step = 0; step < REFINE_STEPS && (left > mid || right > mid); step++) {
       if (right > left) {
         lag++;
         [left, mid, right] = [mid, right, nsdf(x, lag + 1)];
@@ -82,7 +112,7 @@ function refine(x, period, clarity) {
     }
     if (left > mid || right > mid) break;
     const peak = vertex(left, mid, right);
-    if (peak.value < clarity * 0.95) break;
+    if (peak.value < REFINE_CLARITY) break;
     best = (lag + peak.offset) / k;
   }
   return best;
@@ -135,7 +165,7 @@ export function detectPitch(samples, sampleRate) {
   // Rauschen zerlegt einen breiten Gipfel in mehrere Zacken. Es zählt die höchste, nicht die erste.
   const summit = peaks.reduce((best, peak) =>
     peak.lag >= first.lag && peak.lag <= first.lag * SAME_PEAK && peak.value > best.value ? peak : best, first);
-  const frequency = sampleRate / refine(x, summit.lag, summit.value);
+  const frequency = sampleRate / refine(soften(x, (SOFTEN_ABOVE * sampleRate) / summit.lag, sampleRate), summit.lag);
   if (frequency < MIN_FREQUENCY || frequency > MAX_FREQUENCY) return { frequency: null, clarity, rms };
   return { frequency, clarity, rms };
 }

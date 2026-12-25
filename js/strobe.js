@@ -18,6 +18,9 @@ const MIN_SHARE = 0.15;
 /** Größte Streuung der Phase um eine Gerade, in Umdrehungen. Darüber ist der Wert unbrauchbar. */
 const MAX_SCATTER = 0.04;
 
+/** Wird ein Abschnitt um diesen Faktor lauter, wurde die Saite neu angeschlagen. */
+const ATTACK_RATIO = 1.6;
+
 /** Bringt Umdrehungen in den Bereich −0,5 bis 0,5. */
 const wrap = (turns) => turns - Math.round(turns);
 
@@ -47,6 +50,7 @@ export class StrobeMeter {
     this.target = null;
     this.nextFrame = null;
     this.filled = 0;
+    this.powers = [0, 0]; // Energie der letzten beiden Abschnitte
     this.#restart();
   }
 
@@ -68,6 +72,14 @@ export class StrobeMeter {
       this.filled = 0;
       this.#restart();
     }
+    // Ein neuer Anschlag versetzt die Phase. Alte und neue Werte ergäben eine falsche Gerade.
+    let power = 0;
+    for (const v of block) power += v * v;
+    if (power > ATTACK_RATIO ** 2 * Math.max(...this.powers)) {
+      this.filled = 0;
+      this.#pause();
+    }
+    this.powers = [this.powers[1], power];
     this.nextFrame = firstFrame + block.length;
     this.samples.copyWithin(0, block.length);
     this.samples.set(block, this.samples.length - block.length);
@@ -84,6 +96,13 @@ export class StrobeMeter {
     this.cents = null;
     this.measuredAt = null;
     this.shownAt = null;
+  }
+
+  /** Beginnt neu, aber die Streifen bleiben stehen, statt zu springen. */
+  #pause() {
+    const { shown } = this;
+    this.#restart();
+    this.shown = shown;
   }
 
   /** Phase (in Umdrehungen) und Stärke des Signals bei einer Frequenz. */
@@ -116,9 +135,7 @@ export class StrobeMeter {
     const bands = BANDS.map((h) => this.#demodulate(this.target * h));
     const strongest = Math.max(...bands.map((b) => b.amplitude));
     if (strongest < MIN_AMPLITUDE || strongest < MIN_SHARE * total) {
-      const { shown } = this;
-      this.#restart();
-      this.shown = shown; // Die Streifen bleiben stehen, statt zu springen.
+      this.#pause();
       return;
     }
 

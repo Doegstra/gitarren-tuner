@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNINGS, targetFrequency, centsBetween, nearestString, nearestSemitone, noteName } from '../js/tunings.js';
+import { TUNINGS, targetFrequency, centsBetween, nearestString, nearestSemitone, noteName, isTuned } from '../js/tunings.js';
 
 test('Zielfrequenzen stimmen', () => {
   const expected = {
@@ -20,6 +20,13 @@ test('Zielfrequenzen stimmen', () => {
 test('Cent haben das richtige Vorzeichen', () => {
   assert.equal(centsBetween(220, 110), 1200);
   assert.ok(centsBetween(109, 110) < 0);
+});
+
+test('„Stimmt“ ab 3 Cent, mit Spielraum bis 4', () => {
+  assert.ok(isTuned(3) && isTuned(-3));
+  assert.ok(!isTuned(4) && !isTuned(-4));
+  assert.ok(isTuned(4, true) && isTuned(-4, true));
+  assert.ok(!isTuned(5, true));
 });
 
 test('Automatik findet jede Saite, auch verstimmt', () => {

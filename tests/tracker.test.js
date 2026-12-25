@@ -50,3 +50,25 @@ test('reset vergisst alles', () => {
   tracker.reset();
   assert.equal(tracker.update(null, 100).state, 'leer');
 });
+
+test('leiser mitschwingende Saite übernimmt nicht, ein neuer Anschlag schon', () => {
+  const start = () => {
+    const tracker = new PitchTracker();
+    for (let i = 0; i < 10; i++) tracker.update(329.6, i * 50, 0.05 - i * 0.004);
+    return tracker;
+  };
+  const fading = start();
+  for (let i = 10; i < 30; i++) assert.equal(fading.update(82.4, i * 50, 0.012).frequency, 329.6);
+
+  const plucked = start();
+  plucked.update(82.4, 500, 0.03);
+  assert.deepEqual(plucked.update(82.4, 550, 0.05), { state: 'aktiv', frequency: 82.4 });
+});
+
+test('nach dem Halten wird auch ein leiser neuer Ton erkannt', () => {
+  const tracker = new PitchTracker();
+  for (let i = 0; i < 10; i++) tracker.update(329.6, i * 50, 0.05);
+  tracker.update(null, 4000, 0.002);
+  tracker.update(82.4, 4050, 0.002);
+  assert.deepEqual(tracker.update(82.4, 4100, 0.002), { state: 'aktiv', frequency: 82.4 });
+});

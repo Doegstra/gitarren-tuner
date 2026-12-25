@@ -108,11 +108,13 @@ Der Ton wird nur auf deinem Handy ausgewertet. Er wird weder aufgezeichnet noch 
 
 ## Für Neugierige
 
-Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt. Die Tonhöhe bestimmt die McLeod Pitch Method, ein Verfahren, das nach der sich wiederholenden Form der Schwingung sucht. So verwechselt es auch bei tiefen Saiten mit kräftigen Obertönen nicht die Oktave. Mit künstlich erzeugten, sauberen Tönen liegt die Abweichung in den Tests unter 0,2 Cent.
+Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt. Die Tonhöhe bestimmt die McLeod Pitch Method, ein Verfahren, das nach der sich wiederholenden Form der Schwingung sucht. So verwechselt es auch bei tiefen Saiten mit kräftigen Obertönen nur selten die Oktave. Mit künstlich erzeugten, sauberen Tönen liegt die Abweichung in den Tests unter 0,3 Cent.
 
-Der Strobe misst zusätzlich, wie sich die Phase des Tons gegenüber der Zielfrequenz dreht. Das ist das Prinzip mechanischer Strobe-Stimmgeräte und noch einmal deutlich feiner.
+Echte Saiten sind steif, ihre Obertöne liegen deshalb etwas zu hoch. Das würde den Messwert vor allem bei tiefen Saiten nach oben ziehen. Für den genauen Wert zählen darum hauptsächlich der Grundton und die ersten Obertöne. In Simulationen bleibt so bei tiefen Saiten meist etwa 1 Cent Abweichung.
 
-In den Tests tritt die McLeod Pitch Method außerdem gegen YIN an, ein verwandtes Verfahren. Bei sauberen Tönen liegen beide gleichauf, bei Rauschen ist sie genauer.
+Der Strobe misst zusätzlich, wie sich die Phase des Tons gegenüber der Zielfrequenz dreht. Das ist das Prinzip mechanischer Strobe-Stimmgeräte und löst noch einmal deutlich feiner auf.
+
+In den Tests tritt die McLeod Pitch Method außerdem gegen YIN an, ein verwandtes Verfahren. Bei sauberen Tönen liegen beide gleichauf. Bei Rauschen ist unsere Variante genauer, weil sie über mehrere Schwingungen nachmisst. Das einfache YIN aus den Tests tut das nicht.
 
 Lokal starten und dann http://localhost:8000 öffnen:
 

@@ -37,7 +37,8 @@ Hinweise zum Lesen:
 
 - Startscreen, der das Mikrofon erklärt und auf Knopfdruck freigibt. Verständliche Meldung, wenn der Zugriff abgelehnt wird.
 - Notenname, Richtung („Höher drehen“ / „Tiefer drehen“ / „Stimmt“), Frequenz und Abweichung in Cent auf einer Skala von −50 bis +50.
-- „Stimmt“ ab ±3 Cent, als Konstante leicht änderbar.
+- „Stimmt“ ab ±3 Cent, als Konstante leicht änderbar. Erst über 4 Cent gilt die Saite wieder als verstimmt, sonst flackert die Anzeige.
+- Der Bildschirm bleibt beim Stimmen an, bis 5 Minuten lang kein Ton kam.
 - Automatische Saitenerkennung. Antippen einer Saite wählt sie fest und schaltet die Automatik aus.
 - Stimmungen: Standard, Drop D, Halbton tiefer, DADGAD, Open G.
 - Kammerton 430 bis 450 Hz in 1-Hz-Schritten, Standard 440 Hz.
@@ -52,6 +53,8 @@ Hinweise zum Lesen:
 - Web Audio API: `getUserMedia` mit `echoCancellation`, `noiseSuppression` und `autoGainControl` auf `false`.
 - Tonhöhe mit YIN oder MPM bestimmen, nicht über die lauteste FFT-Frequenz (sonst Oktavfehler bei tiefen Saiten).
 - Fenster von mindestens 4096 Samples. Suchbereich etwa 60 bis 1000 Hz, denn Drop D beginnt bei 73,4 Hz.
+- Saiten sind steif, ihre Obertöne liegen zu hoch. Die Periode deshalb am tiefpassgefilterten Signal nachmessen (`soften` in `js/pitch.js`), sonst zeigt die tiefe E-Saite mehrere Cent zu viel an.
+- Ein anderer Ton übernimmt die Anzeige nur, wenn es dabei lauter wird. Sonst springt sie auf mitschwingende Saiten.
 - Median über die letzten Messwerte gegen eine zappelnde Anzeige, dazu eine Lautstärkeschwelle für Stille.
 - `AnalyserNode` liefert Welle (`getFloatTimeDomainData`) und Spektrum (`getByteFrequencyData`).
 - Strobe: Phasenmessung in `js/strobe.js`. Das Signal kommt lückenlos aus einem `AudioWorklet` (`js/capture-worklet.js`), weil `AnalyserNode` keine genauen Zeitpunkte liefert.
@@ -65,5 +68,7 @@ Hinweise zum Lesen:
 
 - `node --test` prüft Tonerkennung, Stimmungen, Beruhigung der Anzeige und Einstellungen.
 - Neue Dateien der App auch in `FILES` in `sw.js` eintragen, sonst fehlen sie offline.
+- Nach jeder Änderung an der App `VERSION` in `sw.js` anpassen, sonst kommt das Update nicht an. `node --test` meldet das und nennt den neuen Wert.
+- Der Service Worker liefert immer eine ganze Version aus dem Cache. Eine neue übernimmt er erst, wenn sie vollständig geladen ist und der Startbildschirm zu sehen ist.
 - Tonerkennung mit künstlich erzeugten Tönen testen: alle Saiten aller Stimmungen, auch mit Obertönen und leichtem Rauschen. Ziel: höchstens ±1 Cent Abweichung.
 - Das Mikrofon geht nur über HTTPS oder `localhost`. Am PC lokal testen, auf dem Handy über die GitHub-Pages-Adresse.

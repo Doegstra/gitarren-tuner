@@ -1,15 +1,18 @@
 import { detectPitch } from './pitch.js';
 import { PitchTracker } from './tracker.js';
 import { Microphone } from './audio.js';
+import { keepAwake } from './awake.js';
 import { wavePath, barsPath, strobeRow } from './scope.js';
 import { StrobeMeter, BANDS } from './strobe.js';
 import { loadSettings, saveSettings } from './settings.js';
 import {
-  TUNINGS, IN_TUNE_CENTS, A4_MIN, A4_MAX,
-  targetFrequency, centsBetween, nearestString, nearestSemitone, noteName,
+  TUNINGS, A4_MIN, A4_MAX,
+  targetFrequency, centsBetween, nearestString, nearestSemitone, noteName, isTuned,
 } from './tunings.js';
 
 const MEASURE_MS = 50;
+/** So lange nach dem letzten Ton bleibt der Bildschirm an. */
+const AWAKE_MS = 5 * 60 * 1000;
 const CALM_SCOPE_MS = 250;
 /** So lange muss der Ton sitzen, bevor der Treffer gefeiert wird. */
 const HIT_MS = 300;
@@ -49,12 +52,14 @@ let auto = true;
 let active = null; // Index der Saite, null = noch keine erkannt
 let reading = { state: 'leer', frequency: null };
 let played = null; // gespielter Halbton, Abstand zum Kammerton
+let tuned = { string: null, now: false }; // letzter Stand, für den Spielraum an der Grenze
 let hit = { string: null, since: 0, done: false };
 let hitTimer = 0;
 let starting = false;
 let paused = false; // im Hintergrund angehalten
 let frame = 0;
 let lastMeasure = 0;
+let lastTone = 0;
 let lastScope = 0;
 
 const tuning = () => TUNINGS.find((t) => t.id === settings.tuning);
@@ -147,12 +152,12 @@ function renderSettings() {
 }
 
 /** Spielt die Treffer-Animation einmal ab, sobald der Ton kurz ruhig im Ziel liegt. */
-function celebrate(tuned, cents) {
+function celebrate(onTarget, cents) {
   if (reading.frequency === null || hit.string !== active || Math.abs(cents) > HIT_RESET_CENTS) {
     hit = { string: active, since: 0, done: false };
   }
   if (hit.done) return;
-  if (!tuned || reading.state !== 'aktiv') {
+  if (!onTarget || reading.state !== 'aktiv') {
     hit.since = 0;
   } else if (!hit.since) {
     hit.since = performance.now();
@@ -171,11 +176,12 @@ function renderReading() {
 
   const target = active === null ? null : targetFrequency(tuning(), active, settings.a4);
   const cents = heard ? Math.round(centsBetween(frequency, target)) : 0;
-  const tuned = heard && Math.abs(cents) <= IN_TUNE_CENTS;
+  const onTarget = heard && isTuned(cents, tuned.now && tuned.string === active);
+  tuned = { string: active, now: onTarget };
   const running = $('start').hidden;
 
   root.dataset.state = running ? state : 'start';
-  root.toggleAttribute('data-tuned', running && tuned);
+  root.toggleAttribute('data-tuned', running && onTarget);
 
   // In der Mitte steht der gespielte Ton, nicht das Ziel.
   played = heard ? nearestSemitone(frequency, settings.a4, played) : null;
@@ -183,12 +189,12 @@ function renderReading() {
   setText($('note-name'), note.name);
   setText($('note-octave'), String(note.octave));
   $('note').dataset.length = note.name.length;
-  const near = tuned || (heard && played === tuning().semitones[active]);
-  if (running && heard) root.dataset.match = tuned ? 'stimmt' : near ? 'nah' : 'fern';
+  const near = onTarget || (heard && played === tuning().semitones[active]);
+  if (running && heard) root.dataset.match = onTarget ? 'stimmt' : near ? 'nah' : 'fern';
   else delete root.dataset.match;
-  celebrate(running && tuned, cents);
+  celebrate(running && onTarget, cents);
 
-  const direction = tuned ? 'ok' : cents < 0 ? 'up' : 'down';
+  const direction = onTarget ? 'ok' : cents < 0 ? 'up' : 'down';
   const instruction = !heard ? 'Spiel eine Saite an'
     : { ok: 'Stimmt', up: 'Höher drehen', down: 'Tiefer drehen' }[direction];
   const centsText = !heard ? '– Cent'
@@ -207,7 +213,7 @@ function renderReading() {
   const shown = Math.max(-50, Math.min(50, cents));
   $('gauge').setAttribute('aria-label', heard ? `${note.name}${note.octave}, ${centsText}, ${instruction}` : 'Noch kein Ton');
   $('marker').style.left = `${50 + shown}%`;
-  root.style.setProperty('--sink', !heard || tuned ? 0 : near ? 8 + Math.abs(shown) * 0.8 : 70);
+  root.style.setProperty('--sink', !heard || onTarget ? 0 : near ? 8 + Math.abs(shown) * 0.8 : 70);
 
   strings.forEach(({ button, key, polygon }, i) => {
     const name = tuning().notes[i];
@@ -261,7 +267,10 @@ function loop(now) {
   const wave = mic.readWave();
   if (measure) {
     lastMeasure = now;
-    reading = tracker.update(detectPitch(wave, mic.sampleRate).frequency, now);
+    const { frequency, rms } = mic.live ? detectPitch(wave, mic.sampleRate) : { frequency: null, rms: 0 };
+    reading = tracker.update(frequency, now, rms);
+    if (reading.state === 'aktiv') lastTone = now;
+    keepAwake(now - lastTone < AWAKE_MS);
     renderReading();
   }
   if (draw) {
@@ -272,6 +281,7 @@ function loop(now) {
 
 function showStart(errorCode) {
   cancelAnimationFrame(frame);
+  keepAwake(false);
   $('sheet').close();
   $('tuner').hidden = true;
   $('start').hidden = false;
@@ -297,6 +307,7 @@ async function begin() {
     $('tuner').hidden = false;
     render();
     cancelAnimationFrame(frame);
+    lastTone = performance.now();
     frame = requestAnimationFrame(loop);
   } catch (error) {
     console.error(error);
@@ -315,6 +326,7 @@ function onVisibility() {
     paused = true;
     cancelAnimationFrame(frame);
     mic.stop();
+    keepAwake(false);
   } else if (!document.hidden && paused) {
     paused = false;
     begin();
@@ -349,6 +361,23 @@ document.addEventListener('visibilitychange', onVisibility);
 
 render();
 
+// Eine neue Version liegt vollständig bereit: übernehmen und neu laden, aber nie mitten im Stimmen.
+async function setUpOffline() {
+  const { serviceWorker } = navigator;
+  const registration = await serviceWorker.register('sw.js', { updateViaCache: 'none' });
+  const isIdle = () => !$('start').hidden && !starting && !paused;
+  const update = () => {
+    if (serviceWorker.controller && registration.waiting && isIdle()) registration.waiting.postMessage('übernehmen');
+  };
+  if (serviceWorker.controller) {
+    serviceWorker.addEventListener('controllerchange', () => { if (isIdle()) location.reload(); });
+  }
+  registration.addEventListener('updatefound', () => {
+    registration.installing?.addEventListener('statechange', update);
+  });
+  update();
+}
+
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').catch((error) => console.warn('Offline-Betrieb nicht verfügbar:', error));
+  setUpOffline().catch((error) => console.warn('Offline-Betrieb nicht verfügbar:', error));
 }

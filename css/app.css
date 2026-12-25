@@ -79,6 +79,7 @@ body {
   color: var(--ink);
   font-family: var(--font);
   overscroll-behavior: none;
+  transition: background-color 0.3s, color 0.3s;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;

@@ -95,3 +95,22 @@ test('Rechenzeit je Abschnitt', (t) => {
   t.diagnostic(`${ms.toFixed(2)} ms`);
   assert.ok(ms < 5);
 });
+
+test('erneuter Anschlag verfälscht den Feinwert nicht', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const meter = new StrobeMeter(48000);
+    meter.setTarget(82.41);
+    const sound = { partials: RICH, decay: 1.5 };
+    const signal = new Float32Array(48 * BLOCK * 2);
+    signal.set(tone(82.41, 48000, sound, { length: 48 * BLOCK, seed }));
+    signal.set(tone(82.41, 48000, sound, { length: 48 * BLOCK, seed: seed + 100 }), 48 * BLOCK);
+    let seen = 0;
+    for (let i = 0; i < signal.length; i += BLOCK) {
+      meter.push(signal.subarray(i, i + BLOCK), i, i / 48);
+      if (meter.cents === null) continue;
+      seen++;
+      assert.ok(Math.abs(meter.cents) < 0.5, `Phase ${seed}, ${i / 48000} s: ${meter.cents} Cent`);
+    }
+    assert.ok(seen > 50);
+  }
+});
