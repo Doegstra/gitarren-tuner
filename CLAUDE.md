@@ -8,6 +8,9 @@ Web-App zum Gitarrestimmen, gedacht fürs Android-Handy (Chrome). Läuft komplet
 - Beide Designs teilen sich Logik und Bedienung. Nur das Aussehen unterscheidet sich.
 - Die Live-Anzeige (Welle / Spektrum) gibt es in beiden Designs.
 - Klassisch zeigt die Live-Anzeige oben unter der Kopfzeile, wie Synthwave.
+- In der Mitte steht der tatsächlich gespielte Ton mit Oktave (A4 = Kammerton, tiefe E-Saite = E2), nicht das Ziel. Das Ziel steht als „Ziel D3, 146,8 Hz“ darunter.
+- Drei Stufen: anderer Ton (violette, tiefe Sonne / Umriss), richtiger Ton aber verstimmt, getroffen (einmalige Animation).
+- Zwischentöne heißen Cis, Dis, Fis, Gis, bei „Halbton tiefer“ Des, Es, Ges, As.
 - Nach dem Ausklingen bleibt der letzte Wert 3 s abgedunkelt stehen, danach „Spiel eine Saite an“.
 - Oberfläche auf Deutsch, Notennamen deutsch (H statt B, B statt Bb).
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TUNINGS, targetFrequency, centsBetween, nearestString } from '../js/tunings.js';
+import { TUNINGS, targetFrequency, centsBetween, nearestString, nearestSemitone, noteName } from '../js/tunings.js';
 
 test('Zielfrequenzen stimmen', () => {
   const expected = {
@@ -39,4 +39,30 @@ test('Automatik springt an der Grenze zwischen zwei Saiten nicht', () => {
   assert.equal(nearestString(dadgad, at(110), 440, 3), 3);
   assert.equal(nearestString(dadgad, at(90), 440, 4), 4);
   assert.equal(nearestString(dadgad, at(130), 440, 3), 4);
+});
+
+test('Tonnamen mit Oktave', () => {
+  const label = (semitone, flats) => { const n = noteName(semitone, flats); return n.name + n.octave; };
+  assert.equal(label(0), 'A4');
+  assert.equal(label(-9), 'C4');
+  assert.equal(label(-10), 'H3');
+  assert.equal(label(-29), 'E2');
+  assert.equal(label(-20), 'Cis3');
+  assert.equal(label(-20, true), 'Des3');
+  assert.equal(label(-11), 'B3');
+});
+
+test('Tonnamen passen zu den Saiten jeder Stimmung', () => {
+  for (const tuning of TUNINGS) {
+    assert.deepEqual(tuning.semitones.map((s) => noteName(s, tuning.flats).name), tuning.notes);
+  }
+});
+
+test('gespielter Ton folgt dem Kammerton und flackert nicht an der Grenze', () => {
+  const at = (cents, a4 = 440) => a4 * 2 ** (cents / 1200);
+  assert.equal(nearestSemitone(at(-2000)), -20);
+  assert.equal(nearestSemitone(at(-1200, 432), 432), -12);
+  assert.equal(nearestSemitone(at(-1945)), -19);
+  assert.equal(nearestSemitone(at(-1945), 440, -20), -20);
+  assert.equal(nearestSemitone(at(-1935), 440, -20), -19);
 });

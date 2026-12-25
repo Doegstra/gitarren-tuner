@@ -72,14 +72,16 @@ try {
     </div>
 
     <div class="sky stage">
-      <div class="sun"><i></i><i></i><i></i><i></i><div class="note" id="note">–</div></div>
+      <div class="sun"><i></i><i></i><i></i><i></i></div>
+      <div class="rings" aria-hidden="true"><b></b><b></b></div>
+      <div class="note-box"><div class="note" id="note"><span id="note-name">–</span><span class="octave" id="note-octave"></span></div></div>
     </div>
 
     <div class="instruction">
       <svg id="icon" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="4"><path id="icon-path" d=""/></svg>
       <span id="instruction" aria-live="polite">Spiel eine Saite an</span>
     </div>
-    <div class="frequency" id="frequency"></div>
+    <div class="target" id="target"></div>
 
     <div class="gauge" id="gauge" role="img" aria-label="Noch kein Ton">
       <div class="marker" id="marker"></div>

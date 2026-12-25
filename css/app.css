@@ -158,15 +158,17 @@ h1, h2, h3, p { margin: 0; }
 .tuner {
   height: 100dvh;
   min-height: 500px;
+  overflow: clip;
   display: grid;
   grid-template-columns: auto 1fr auto;
-  grid-template-rows: auto auto auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto;
   grid-template-areas:
     'tuning a4 detect'
     'scope scope scope'
     'gauge gauge gauge'
     'labels labels labels'
     'instruction instruction instruction'
+    'target target target'
     'stage stage stage'
     'floor floor floor';
   padding-top: max(20px, env(safe-area-inset-top));
@@ -179,7 +181,7 @@ h1, h2, h3, p { margin: 0; }
     'scope scope scope'
     'stage stage stage'
     'instruction instruction instruction'
-    'frequency frequency frequency'
+    'target target target'
     'gauge gauge gauge'
     'labels labels labels'
     'detect detect detect'
@@ -246,7 +248,21 @@ h1, h2, h3, p { margin: 0; }
 
 /* ---------- Note und Anweisung ---------- */
 
-.stage { grid-area: stage; }
+/* Die Sonne verschwindet am Horizont, die Ringe dürfen nach oben hinauslaufen. */
+.stage { grid-area: stage; overflow: visible; clip-path: inset(-200px 0 0); pointer-events: none; }
+[data-theme='klassisch'] .stage { clip-path: inset(-200px 0); }
+/* Der Kasten macht Bewegung und Größe der Sonne mit, wird aber nicht von ihr abgeschnitten. */
+.note-box, .rings {
+  position: absolute;
+  left: 50%;
+  bottom: 0.8em;
+  width: 23em;
+  height: 23em;
+  margin-left: -11.5em;
+  font-size: min(12px, 3.96cqh);
+  transform: translateY(calc(var(--sink, 0) * 0.1em));
+  transition: transform 0.5s ease-out;
+}
 .note {
   position: absolute;
   left: 0;
@@ -254,7 +270,7 @@ h1, h2, h3, p { margin: 0; }
   width: 100%;
   height: 1em;
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: center;
   font-family: var(--font-display);
   font-size: 13.6em;
@@ -263,13 +279,33 @@ h1, h2, h3, p { margin: 0; }
   color: #1A0B33;
 }
 .note[data-length='2'] { top: 0.44em; font-size: 9.6em; }
-.note[data-length='3'] { top: 0.81em; font-size: 7em; }
+.note[data-length='3'] { top: 0.95em; font-size: 6.2em; }
+.octave { margin-left: 0.12em; font-size: 0.32em; }
+.note[data-length='3'] .octave { font-size: 0.42em; }
 
-[data-theme='klassisch'] .sun { position: static; width: auto; height: 100%; margin: 0; border-radius: 0; overflow: visible; background: none; transform: none; font-size: min(250px, 104cqh, 64cqw); }
-[data-theme='klassisch'] .sun i { display: none; }
-[data-theme='klassisch'] .note { top: 0; height: 100%; font-size: 1em; font-weight: 800; font-stretch: 125%; letter-spacing: -0.04em; color: var(--ink); }
+[data-theme='klassisch'] .stage .sun { display: none; }
+[data-theme='klassisch'] .note-box { inset: 0; width: auto; height: 100%; margin: 0; transform: none; font-size: min(250px, 104cqh, 64cqw); }
+[data-theme='klassisch'] .note { top: 0; height: 100%; align-items: center; font-size: 1em; font-weight: 800; font-stretch: 125%; letter-spacing: -0.04em; color: var(--ink); }
 [data-theme='klassisch'] .note[data-length='2'] { font-size: 0.68em; }
-[data-theme='klassisch'] .note[data-length='3'] { font-size: 0.52em; }
+[data-theme='klassisch'] .note[data-length='3'] { font-size: 0.5em; }
+[data-theme='klassisch'] .octave { align-self: center; margin: 1.3em 0 0 0.2em; font-size: 0.26em; letter-spacing: 0; }
+
+/* Anderer Ton als das Ziel: kalte, tief stehende Sonne, im klassischen Design nur der Umriss. */
+[data-match='fern'] .stage .sun { background: linear-gradient(#B7A2EE, #8F6BE0 50%, #5A35A8); }
+[data-theme='klassisch'][data-match='fern'] .note { color: var(--bg); -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; }
+[data-theme='klassisch'][data-match='fern'] .octave { color: var(--ink); -webkit-text-stroke: 0; }
+
+/* Getroffen: Der Ton springt kurz auf, zwei Ringe laufen nach außen. */
+.rings b { position: absolute; inset: 0; border: 0.4em solid var(--accent); border-radius: 50%; opacity: 0; }
+[data-theme='klassisch'] .rings { bottom: 50%; margin-bottom: -11.5em; transform: none; }
+[data-hit][data-tuned] .rings b { animation: ring 0.9s ease-out; }
+[data-hit][data-tuned] .rings b:last-child { animation-delay: 0.18s; }
+[data-hit][data-tuned] .note { animation: pop 0.5s ease-out; }
+[data-hit][data-tuned] .stage .sun { animation: glow 0.9s ease-out; }
+[data-hit][data-tuned] .string[aria-pressed='true'] .key { animation: pop 0.5s ease-out; }
+@keyframes ring { from { opacity: 0.9; transform: scale(0.95); } to { opacity: 0; transform: scale(1.7); } }
+@keyframes pop { 40% { transform: scale(1.14); } }
+@keyframes glow { 25% { box-shadow: 0 0 5em 1em #4DF3FF; } }
 
 .instruction { grid-area: instruction; margin-top: 8px; height: 40px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 28px; font-weight: var(--bold); color: var(--accent); white-space: nowrap; }
 .instruction svg { width: 26px; height: 26px; }
@@ -278,8 +314,8 @@ h1, h2, h3, p { margin: 0; }
 [data-theme='klassisch'] .instruction { margin-top: 4px; height: 44px; font-size: 30px; }
 [data-theme='klassisch'][data-state='leer'] .instruction { font-size: 26px; }
 
-.frequency { display: none; }
-[data-theme='klassisch'] .frequency { grid-area: frequency; display: block; min-height: 20px; margin: 2px 0 clamp(4px, 14px - (844px - 100dvh) * 0.1, 14px); text-align: center; font-size: 16px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.target { grid-area: target; min-height: 20px; margin: 2px 0 6px; text-align: center; font-size: 16px; line-height: 20px; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; }
+[data-theme='klassisch'] .target { margin-bottom: clamp(4px, 14px - (844px - 100dvh) * 0.1, 14px); font-weight: 500; }
 
 /* ---------- Skala ---------- */
 
@@ -301,8 +337,7 @@ h1, h2, h3, p { margin: 0; }
 [data-theme='klassisch'] .marker { border-radius: 5px; box-shadow: none; }
 
 /* Verklungen: Der letzte Wert bleibt abgedunkelt stehen. */
-.sun, .instruction, .frequency, .marker, .cents, .scope-hz { opacity: 1; }
-[data-state='gehalten'] :is(.stage .sun, .instruction, .frequency, .marker, .cents, .scope-hz) { opacity: 0.5; }
+[data-state='gehalten'] :is(.stage .sun, .note, .instruction, .marker, .cents, .scope-hz) { opacity: 0.5; }
 
 /* ---------- Saiten ---------- */
 
@@ -363,6 +398,10 @@ h1, h2, h3, p { margin: 0; }
 [data-theme='klassisch'] .choice small { font-weight: 500; }
 
 @media (max-width: 350px) {
+  .tuning, .a4, .auto { font-size: 14px; }
+  .a4 { padding: 0 2px; }
+  .tuning { padding: 0 8px; gap: 6px; }
+  .string { font-size: 17px; }
   .row { gap: 8px; }
   .stepper { gap: 2px; }
   .stepper span { width: 64px; }

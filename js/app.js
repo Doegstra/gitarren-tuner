@@ -5,11 +5,17 @@ import { wavePath, barsPath } from './scope.js';
 import { loadSettings, saveSettings } from './settings.js';
 import {
   TUNINGS, IN_TUNE_CENTS, A4_MIN, A4_MAX,
-  targetFrequency, centsBetween, nearestString,
+  targetFrequency, centsBetween, nearestString, nearestSemitone, noteName,
 } from './tunings.js';
 
 const MEASURE_MS = 50;
 const CALM_SCOPE_MS = 250;
+/** So lange muss der Ton sitzen, bevor der Treffer gefeiert wird. */
+const HIT_MS = 300;
+/** Erst nach dieser Abweichung in Cent darf derselbe Ton erneut gefeiert werden. */
+const HIT_RESET_CENTS = 10;
+/** Etwas länger als die Animation in app.css. */
+const HIT_SHOW_MS = 1200;
 
 const ICONS = {
   ok: 'M4 15l7 7L24 7',
@@ -40,6 +46,9 @@ const mic = new Microphone(() => showStart('lost'));
 let auto = true;
 let active = null; // Index der Saite, null = noch keine erkannt
 let reading = { state: 'leer', frequency: null };
+let played = null; // gespielter Halbton, Abstand zum Kammerton
+let hit = { string: null, since: 0, done: false };
+let hitTimer = 0;
 let starting = false;
 let paused = false; // im Hintergrund angehalten
 let frame = 0;
@@ -125,6 +134,24 @@ function renderSettings() {
   choices.forEach(({ id, button }) => button.setAttribute('aria-pressed', id === settings.tuning));
 }
 
+/** Spielt die Treffer-Animation einmal ab, sobald der Ton kurz ruhig im Ziel liegt. */
+function celebrate(tuned, cents) {
+  if (reading.frequency === null || hit.string !== active || Math.abs(cents) > HIT_RESET_CENTS) {
+    hit = { string: active, since: 0, done: false };
+  }
+  if (hit.done) return;
+  if (!tuned || reading.state !== 'aktiv') {
+    hit.since = 0;
+  } else if (!hit.since) {
+    hit.since = performance.now();
+  } else if (performance.now() - hit.since >= HIT_MS) {
+    hit.done = true;
+    root.setAttribute('data-hit', '');
+    clearTimeout(hitTimer);
+    hitTimer = setTimeout(() => root.removeAttribute('data-hit'), HIT_SHOW_MS);
+  }
+}
+
 function renderReading() {
   const { state, frequency } = reading;
   const heard = frequency !== null;
@@ -138,9 +165,16 @@ function renderReading() {
   root.dataset.state = running ? state : 'start';
   root.toggleAttribute('data-tuned', running && tuned);
 
-  const note = active === null ? '–' : tuning().notes[active];
-  setText($('note'), note);
-  $('note').dataset.length = note.length;
+  // In der Mitte steht der gespielte Ton, nicht das Ziel.
+  played = heard ? nearestSemitone(frequency, settings.a4, played) : null;
+  const note = heard ? noteName(played, tuning().flats) : { name: '–', octave: '' };
+  setText($('note-name'), note.name);
+  setText($('note-octave'), String(note.octave));
+  $('note').dataset.length = note.name.length;
+  const near = tuned || (heard && played === tuning().semitones[active]);
+  if (running && heard) root.dataset.match = tuned ? 'stimmt' : near ? 'nah' : 'fern';
+  else delete root.dataset.match;
+  celebrate(running && tuned, cents);
 
   const direction = tuned ? 'ok' : cents < 0 ? 'up' : 'down';
   const instruction = !heard ? 'Spiel eine Saite an'
@@ -151,13 +185,13 @@ function renderReading() {
   setText($('cents'), centsText);
   $('icon-path').setAttribute('d', heard ? ICONS[direction] : '');
   setText($('scope-hz'), heard ? `${hz(frequency)} Hz` : '– Hz');
-  setText($('frequency'), target === null ? ''
-    : heard ? `${hz(frequency)} Hz, Ziel ${hz(target)} Hz` : `Ziel ${hz(target)} Hz`);
+  const goal = target === null ? null : noteName(tuning().semitones[active], tuning().flats);
+  setText($('target'), goal ? `Ziel ${goal.name}${goal.octave}, ${hz(target)} Hz` : '');
 
   const shown = Math.max(-50, Math.min(50, cents));
-  $('gauge').setAttribute('aria-label', heard ? `${centsText}, ${instruction}` : 'Noch kein Ton');
+  $('gauge').setAttribute('aria-label', heard ? `${note.name}${note.octave}, ${centsText}, ${instruction}` : 'Noch kein Ton');
   $('marker').style.left = `${50 + shown}%`;
-  root.style.setProperty('--sink', !heard || tuned ? 0 : 8 + Math.abs(shown) * 0.8);
+  root.style.setProperty('--sink', !heard || tuned ? 0 : near ? 8 + Math.abs(shown) * 0.8 : 70);
 
   strings.forEach(({ button, key, polygon }, i) => {
     const name = tuning().notes[i];
