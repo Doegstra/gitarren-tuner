@@ -1,14 +1,16 @@
 // Zuerst Netz, damit Updates sofort ankommen. Offline oder bei lahmem Netz aus dem Cache.
-const CACHE = 'gitarren-tuner-v1';
+const CACHE = 'gitarren-tuner-v2';
 const TIMEOUT_MS = 3000;
 const FILES = [
   './',
   'css/app.css',
   'js/app.js',
   'js/audio.js',
+  'js/capture-worklet.js',
   'js/pitch.js',
   'js/scope.js',
   'js/settings.js',
+  'js/strobe.js',
   'js/tracker.js',
   'js/tunings.js',
   'fonts/archivo.woff2',

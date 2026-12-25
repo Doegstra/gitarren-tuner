@@ -61,6 +61,7 @@ try {
         <span class="scope-modes">
           <button type="button" data-scope="wave" aria-pressed="true">Welle</button>
           <button type="button" data-scope="bars" aria-pressed="false">Spektrum</button>
+          <button type="button" data-scope="strobe" aria-pressed="false">Strobe</button>
         </span>
       </div>
       <svg id="scope" data-mode="wave" role="img" aria-label="Live-Anzeige des Mikrofonsignals" viewBox="0 0 346 98" preserveAspectRatio="none">
@@ -68,6 +69,7 @@ try {
         <path class="scope-grid" d="M0 24.5H346M0 49H346M0 73.5H346M57.5 0V98M115 0V98M173 0V98M230.5 0V98M288 0V98"/>
         <path class="scope-glow" id="scope-glow" d="M0 49H346"/>
         <path class="scope-line" id="scope-line" d="M0 49H346"/>
+        <g class="scope-strobe" id="scope-strobe"></g>
       </svg>
     </div>
 

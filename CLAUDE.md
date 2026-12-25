@@ -7,6 +7,7 @@ Web-App zum Gitarrestimmen, gedacht fürs Android-Handy (Chrome). Läuft komplet
 - Zwei umschaltbare Designs: **Synthwave ist der Standard**, das grüne Design („Klassisch“) ist die Alternative.
 - Beide Designs teilen sich Logik und Bedienung. Nur das Aussehen unterscheidet sich.
 - Die Live-Anzeige (Welle / Spektrum) gibt es in beiden Designs.
+- Strobe ist der dritte Modus der Live-Anzeige. Zu tief läuft nach links, zu hoch nach rechts. Er läuft auch bei `prefers-reduced-motion`, weil er ohne Bewegung sinnlos ist und bewusst gewählt wird.
 - Klassisch zeigt die Live-Anzeige oben unter der Kopfzeile, wie Synthwave.
 - In der Mitte steht der tatsächlich gespielte Ton mit Oktave (A4 = Kammerton, tiefe E-Saite = E2), nicht das Ziel. Das Ziel steht als „Ziel D3, 146,8 Hz“ darunter.
 - Drei Stufen: anderer Ton (violette, tiefe Sonne / Umriss), richtiger Ton aber verstimmt, getroffen (einmalige Animation).
@@ -40,7 +41,7 @@ Hinweise zum Lesen:
 - Automatische Saitenerkennung. Antippen einer Saite wählt sie fest und schaltet die Automatik aus.
 - Stimmungen: Standard, Drop D, Halbton tiefer, DADGAD, Open G.
 - Kammerton 430 bis 450 Hz in 1-Hz-Schritten, Standard 440 Hz.
-- Live-Anzeige, umschaltbar zwischen Welle und Spektrum.
+- Live-Anzeige, umschaltbar zwischen Welle, Spektrum und Strobe.
 - Design-Umschalter. Im Auswahl-Panel unter dem Kammerton, in den Mocks nicht gezeichnet.
 - Design, Stimmung, Kammerton und Anzeigemodus in `localStorage` merken.
 
@@ -53,6 +54,8 @@ Hinweise zum Lesen:
 - Fenster von mindestens 4096 Samples. Suchbereich etwa 60 bis 1000 Hz, denn Drop D beginnt bei 73,4 Hz.
 - Median über die letzten Messwerte gegen eine zappelnde Anzeige, dazu eine Lautstärkeschwelle für Stille.
 - `AnalyserNode` liefert Welle (`getFloatTimeDomainData`) und Spektrum (`getByteFrequencyData`).
+- Strobe: Phasenmessung in `js/strobe.js`. Das Signal kommt lückenlos aus einem `AudioWorklet` (`js/capture-worklet.js`), weil `AnalyserNode` keine genauen Zeitpunkte liefert.
+- YIN liegt nur zum Vergleich in `tests/yin.js`. Es ist nicht besser als MPM, deshalb bleibt die App bei MPM.
 - Tonerkennung in eine eigene Datei ohne DOM-Zugriff, damit sie testbar ist.
 - Relative Pfade verwenden, da GitHub Pages die Seite in einem Unterordner ausliefert.
 - Schriften mit ins Projekt legen, damit die App offline funktioniert. Service Worker und Web-App-Manifest für Offline-Betrieb und Startbildschirm.

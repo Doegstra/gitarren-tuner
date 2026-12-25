@@ -23,10 +23,13 @@ export class Microphone {
   #analyser = null;
   #time = null;
   #spectrum = null;
+  #capture = null;
 
   /** @param {() => void} onLost wird aufgerufen, wenn das System das Mikrofon entzieht */
   constructor(onLost) {
     this.onLost = onLost;
+    /** Erhält das Signal lückenlos: (block, firstFrame) => void */
+    this.onBlock = null;
   }
 
   get running() {
@@ -61,23 +64,39 @@ export class Microphone {
     analyser.smoothingTimeConstant = 0.6;
     const source = context.createMediaStreamSource(stream);
     source.connect(analyser);
-    stream.getAudioTracks()[0].addEventListener('ended', () => {
-      if (this.#stream !== stream) return;
-      this.stop();
-      this.onLost();
-    });
-
     this.#stream = stream;
     this.#context = context;
     this.#analyser = analyser;
     this.#time = new Float32Array(analyser.fftSize);
     this.#spectrum = new Uint8Array(analyser.frequencyBinCount);
+    this.#startCapture(context, source);
+    stream.getAudioTracks()[0].addEventListener('ended', () => {
+      if (this.#stream !== stream) return;
+      this.stop();
+      this.onLost();
+    });
+  }
+
+  /** Nur der Strobe-Modus braucht das. Klappt es nicht, läuft der Rest trotzdem. */
+  async #startCapture(context, source) {
+    try {
+      await context.audioWorklet.addModule(new URL('./capture-worklet.js', import.meta.url));
+      if (this.#context !== context) return;
+      const node = new AudioWorkletNode(context, 'capture', { numberOfOutputs: 0 });
+      node.port.onmessage = ({ data }) => {
+        if (this.#context === context) this.onBlock?.(data.block, data.firstFrame);
+      };
+      source.connect(node);
+      this.#capture = node; // Verweis halten, sonst darf der Browser den Knoten aufräumen.
+    } catch (error) {
+      console.warn('Strobe nicht verfügbar:', error);
+    }
   }
 
   stop() {
     this.#stream?.getTracks().forEach((track) => track.stop());
     this.#context?.close();
-    this.#stream = this.#context = this.#analyser = null;
+    this.#stream = this.#context = this.#analyser = this.#capture = null;
   }
 
   /** Aktuelles Signal, −1 bis 1. */

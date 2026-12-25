@@ -2,17 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { detectPitch, windowSize } from '../js/pitch.js';
 import { TUNINGS, targetFrequency, centsBetween } from '../js/tunings.js';
+import { tone as synth } from './signals.js';
 
 const MAX_ERROR = 1; // Cent
-
-function random(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 const SOUNDS = {
   Sinus: { partials: [1] },
@@ -22,20 +14,8 @@ const SOUNDS = {
   Ausklingen: { partials: [1, 0.6, 0.45, 0.3], decay: 6 },
 };
 
-function tone(frequency, sampleRate, { partials, noise = 0, decay = 0 }, seed = 1, level = 0.2) {
-  const rnd = random(seed);
-  const phases = partials.map(() => rnd() * 2 * Math.PI);
-  const out = new Float32Array(windowSize(sampleRate));
-  for (let i = 0; i < out.length; i++) {
-    const t = i / sampleRate;
-    let v = 0;
-    partials.forEach((amp, k) => {
-      v += amp * Math.sin(2 * Math.PI * frequency * (k + 1) * t + phases[k]);
-    });
-    out[i] = level * (v * Math.exp(-decay * t) + noise * (rnd() * 2 - 1));
-  }
-  return out;
-}
+const tone = (f, sampleRate, sound, seed = 1, level = 0.2) =>
+  synth(f, sampleRate, sound, { length: windowSize(sampleRate), seed, level });
 
 function check(frequency, sampleRate, sound, seed, label) {
   const result = detectPitch(tone(frequency, sampleRate, sound, seed), sampleRate);

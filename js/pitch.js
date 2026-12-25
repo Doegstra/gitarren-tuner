@@ -12,6 +12,9 @@ export const MIN_CLARITY = 0.8;
 /** Der erste Gipfel über diesem Anteil des höchsten Gipfels ist die Periode. */
 const PEAK_RATIO = 0.93;
 
+/** Zacken bis zu diesem Vielfachen der ersten Verschiebung gehören zum selben Gipfel. */
+const SAME_PEAK = 1.1;
+
 /** Fenstergröße: mindestens 4096 Samples, bei hohen Abtastraten entsprechend mehr. */
 export function windowSize(sampleRate) {
   return sampleRate > 48000 ? 8192 : 4096;
@@ -129,7 +132,10 @@ export function detectPitch(samples, sampleRate) {
   if (clarity < MIN_CLARITY) return { frequency: null, clarity, rms };
 
   const first = peaks.find((peak) => peak.value >= PEAK_RATIO * highest);
-  const frequency = sampleRate / refine(x, first.lag, first.value);
+  // Rauschen zerlegt einen breiten Gipfel in mehrere Zacken. Es zählt die höchste, nicht die erste.
+  const summit = peaks.reduce((best, peak) =>
+    peak.lag >= first.lag && peak.lag <= first.lag * SAME_PEAK && peak.value > best.value ? peak : best, first);
+  const frequency = sampleRate / refine(x, summit.lag, summit.value);
   if (frequency < MIN_FREQUENCY || frequency > MAX_FREQUENCY) return { frequency: null, clarity, rms };
   return { frequency, clarity, rms };
 }

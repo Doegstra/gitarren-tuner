@@ -5,7 +5,7 @@ import { TUNINGS, A4_MIN, A4_MAX, A4_DEFAULT } from './tunings.js';
 const KEY = 'gitarren-tuner';
 
 export const THEMES = ['synthwave', 'klassisch'];
-export const SCOPES = ['wave', 'bars'];
+export const SCOPES = ['wave', 'bars', 'strobe'];
 
 export function loadSettings(storage) {
   let saved = {};

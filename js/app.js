@@ -1,7 +1,8 @@
 import { detectPitch } from './pitch.js';
 import { PitchTracker } from './tracker.js';
 import { Microphone } from './audio.js';
-import { wavePath, barsPath } from './scope.js';
+import { wavePath, barsPath, strobeRow } from './scope.js';
+import { StrobeMeter, BANDS } from './strobe.js';
 import { loadSettings, saveSettings } from './settings.js';
 import {
   TUNINGS, IN_TUNE_CENTS, A4_MIN, A4_MAX,
@@ -43,6 +44,7 @@ const settings = loadSettings(storage);
 const tracker = new PitchTracker();
 const mic = new Microphone(() => showStart('lost'));
 
+let strobe = null; // Phasenmessung, sobald das Mikrofon läuft
 let auto = true;
 let active = null; // Index der Saite, null = noch keine erkannt
 let reading = { state: 'leer', frequency: null };
@@ -56,6 +58,8 @@ let lastMeasure = 0;
 let lastScope = 0;
 
 const tuning = () => TUNINGS.find((t) => t.id === settings.tuning);
+/** Deutsche Schreibweise mit Vorzeichen. `text` ist eine Zahl aus toFixed(). */
+const signed = (text) => (Number(text) === 0 ? text.replace('-', '') : text.replace('-', '−').replace(/^(?=\d)/, '+')).replace('.', ',');
 const hz = (value) => value.toFixed(1).replace('.', ',');
 
 // ---------- Aufbau ----------
@@ -105,6 +109,14 @@ const choices = TUNINGS.map((t) => {
   });
   $('tunings').append(button);
   return { id: t.id, button };
+});
+
+const stripes = BANDS.map((multiple, row) => {
+  const { d, period } = strobeRow(row, multiple);
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', d);
+  $('scope-strobe').append(path);
+  return { path, period };
 });
 
 // ---------- Darstellung ----------
@@ -184,7 +196,11 @@ function renderReading() {
   setText($('instruction'), instruction);
   setText($('cents'), centsText);
   $('icon-path').setAttribute('d', heard ? ICONS[direction] : '');
-  setText($('scope-hz'), heard ? `${hz(frequency)} Hz` : '– Hz');
+  strobe?.setTarget(target);
+  const fine = state === 'aktiv' ? strobe?.cents ?? null : null;
+  setText($('scope-hz'), settings.scope === 'strobe'
+    ? (fine === null ? '– Cent' : `${signed(fine.toFixed(1))} Cent`)
+    : heard ? `${hz(frequency)} Hz` : '– Hz');
   const goal = target === null ? null : noteName(tuning().semitones[active], tuning().flats);
   setText($('target'), goal ? `Ziel ${goal.name}${goal.octave}, ${hz(target)} Hz` : '');
 
@@ -211,7 +227,21 @@ function render() {
   renderReading();
 }
 
-function drawScope(wave) {
+function drawStrobe(now) {
+  const positions = strobe.positions(now);
+  stripes.forEach(({ path, period }, i) => {
+    // Zu hoch läuft nach rechts, zu tief nach links, wie auf der Skala.
+    const shift = (((positions[i] % 1) + 1) % 1) * period;
+    path.setAttribute('transform', `translate(${shift.toFixed(2)} 0)`);
+    path.style.opacity = (0.12 + 0.88 * strobe.levels[i]).toFixed(2);
+  });
+}
+
+function drawScope(wave, now) {
+  if (settings.scope === 'strobe') {
+    drawStrobe(now);
+    return;
+  }
   const bars = settings.scope === 'bars';
   const d = bars ? barsPath(mic.readSpectrum(), mic.sampleRate) : wavePath(wave, mic.sampleRate);
   $('scope-line').setAttribute('d', d);
@@ -224,7 +254,8 @@ function loop(now) {
   if (!mic.running) return;
   frame = requestAnimationFrame(loop);
   const measure = now - lastMeasure >= MEASURE_MS;
-  const draw = !calm.matches || now - lastScope >= CALM_SCOPE_MS;
+  // Der Strobe ist ohne Bewegung sinnlos und wird bewusst gewählt, er läuft deshalb immer.
+  const draw = !calm.matches || settings.scope === 'strobe' || now - lastScope >= CALM_SCOPE_MS;
   if (!measure && !draw) return;
 
   const wave = mic.readWave();
@@ -235,7 +266,7 @@ function loop(now) {
   }
   if (draw) {
     lastScope = now;
-    drawScope(wave);
+    drawScope(wave, now);
   }
 }
 
@@ -259,6 +290,7 @@ async function begin() {
   $('begin').disabled = true;
   try {
     await mic.start();
+    strobe = new StrobeMeter(mic.sampleRate);
     tracker.reset();
     reading = { state: 'leer', frequency: null };
     $('start').hidden = true;
@@ -288,6 +320,10 @@ function onVisibility() {
     begin();
   }
 }
+
+mic.onBlock = (block, firstFrame) => {
+  if (settings.scope === 'strobe') strobe?.push(block, firstFrame, performance.now());
+};
 
 // ---------- Bedienung ----------
 

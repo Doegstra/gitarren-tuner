@@ -39,9 +39,25 @@ Ein Tipp auf den Namen der Stimmung oben links öffnet die Auswahl:
 - **Kammerton:** 430 bis 450 Hz, üblich sind 440 Hz
 - **Design:** Synthwave oder Klassisch
 
-In der Anzeige oben kannst du zwischen **Welle** und **Spektrum** wechseln. Alle diese Einstellungen merkt sich das Handy.
+In der Anzeige oben kannst du zwischen **Welle**, **Spektrum** und **Strobe** wechseln. Alle diese Einstellungen merkt sich das Handy.
 
 **Zu den Tonnamen:** Sie sind deutsch, also H statt B und B statt B♭. Die Zahl ist die Oktave. Die tiefe E-Saite ist E2, die hohe E4.
+
+<br clear="both">
+
+### Feinstimmen mit dem Strobe
+
+<img src="docs/screenshots/strobe.png" width="250" align="right" alt="Strobe-Modus: drei Reihen laufender Streifen">
+
+Im Modus **Strobe** laufen Streifen durch die Anzeige:
+
+- **Nach links:** Die Saite ist zu tief.
+- **Nach rechts:** Die Saite ist zu hoch.
+- **Stillstand:** Der Ton sitzt genau.
+
+Je langsamer die Streifen laufen, desto näher bist du dran. Links daneben steht die Abweichung mit einer Nachkommastelle. Die drei Reihen zeigen den Grundton, die Oktave und die Doppeloktave. Blasse Reihen sind im Klang gerade nur schwach enthalten.
+
+Direkt nach dem Anschlag klingt eine Saite kurz etwas höher. Warte einen Moment, bis sich die Streifen beruhigt haben.
 
 <br clear="both">
 
@@ -92,7 +108,11 @@ Der Ton wird nur auf deinem Handy ausgewertet. Er wird weder aufgezeichnet noch 
 
 ## Für Neugierige
 
-Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt. Die Tonhöhe bestimmt die McLeod Pitch Method, ein Verfahren, das nach der sich wiederholenden Form der Schwingung sucht. So verwechselt es auch bei tiefen Saiten mit kräftigen Obertönen nicht die Oktave. Mit künstlich erzeugten Tönen liegt die Abweichung in den Tests unter 0,2 Cent.
+Reines HTML, CSS und JavaScript, ohne Framework und ohne Build-Schritt. Die Tonhöhe bestimmt die McLeod Pitch Method, ein Verfahren, das nach der sich wiederholenden Form der Schwingung sucht. So verwechselt es auch bei tiefen Saiten mit kräftigen Obertönen nicht die Oktave. Mit künstlich erzeugten, sauberen Tönen liegt die Abweichung in den Tests unter 0,2 Cent.
+
+Der Strobe misst zusätzlich, wie sich die Phase des Tons gegenüber der Zielfrequenz dreht. Das ist das Prinzip mechanischer Strobe-Stimmgeräte und noch einmal deutlich feiner.
+
+In den Tests tritt die McLeod Pitch Method außerdem gegen YIN an, ein verwandtes Verfahren. Bei sauberen Tönen liegen beide gleichauf, bei Rauschen ist sie genauer.
 
 Lokal starten und dann http://localhost:8000 öffnen:
 

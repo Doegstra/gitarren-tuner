@@ -35,6 +35,14 @@ export function wavePath(samples, sampleRate) {
   return d;
 }
 
+/** Streifen einer Strobe-Reihe. Je höher das Band, desto feiner das Muster. */
+export function strobeRow(row, multiple) {
+  const period = WIDTH / (4 * multiple);
+  let d = '';
+  for (let i = -1; i < 4 * multiple; i++) d += `M${(i * period).toFixed(2)} ${5 + row * 31}h${(period / 2).toFixed(2)}v26h-${(period / 2).toFixed(2)}z`;
+  return { d, period };
+}
+
 export function barsPath(spectrum, sampleRate) {
   const binWidth = sampleRate / 2 / spectrum.length;
   const edge = (b) => LOWEST * (HIGHEST / LOWEST) ** (b / BARS);
